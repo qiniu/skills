@@ -21,7 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 INDEX = REPO_ROOT / "skills/managed-agents/references/INDEX.md"
 
 HEADING_RE = re.compile(r"^##\s+(.+?)\s*$")
-ITEM_RE = re.compile(r"^-\s+\[((?:\\.|[^\]])+)\]\(((?:\\.|[^)\s])+)\)(?:\s*:\s*(.+))?$")
+ITEM_RE = re.compile(r"^-\s+\[((?:\\.|[^\]])+)\]\(((?:\\.|[^)\s])+)\)(?:\s*:\s*(.*))?$")
 LINK_RE = re.compile(r"\]\((https?://[^)\s]+)\)|`(https?://[^`\s]+)`")
 UPDATED_AT_SUFFIX_RE = re.compile(r"\s*·\s*更新于\s*\d{4}-\d{2}-\d{2}\s*$")
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
@@ -71,10 +71,13 @@ def normalize_doc_url(href: str) -> str:
         raise ValueError(f"unexpected documentation link: {url}")
 
     path = parts.path.rstrip("/")
-    if not path.startswith(f"{PRODUCT_PREFIX}/"):
+    if path in (PRODUCT_PREFIX, f"{PRODUCT_PREFIX}.md"):
+        path = f"{PRODUCT_PREFIX}.md"
+    elif path.startswith(f"{PRODUCT_PREFIX}/"):
+        if not path.endswith(".md"):
+            path = f"{path}.md"
+    else:
         raise ValueError(f"documentation link outside {PRODUCT_PREFIX}/: {url}")
-    if not path.endswith(".md"):
-        path = f"{path}.md"
 
     normalized = f"{parts.scheme}://{parts.netloc}{path}"
     if parts.query:
@@ -126,8 +129,11 @@ def render_index(llms_text: str) -> str:
         if current_heading is None:
             continue
 
-        item_match = ITEM_RE.match(line)
+        cleaned_line = UPDATED_AT_SUFFIX_RE.sub("", line).strip()
+        item_match = ITEM_RE.match(cleaned_line)
         if not item_match:
+            if cleaned_line.startswith("- ["):
+                raise ValueError(f"malformed documentation item in llms.txt: {line}")
             continue
 
         title = " ".join(unescape_markdown_link_text(item_match.group(1)).split())
@@ -161,11 +167,18 @@ def render_index(llms_text: str) -> str:
 
 
 def collect_links(doc_path: Path, content: str, urls: dict[str, tuple[Path, int]]) -> None:
+    expected_netloc = urlsplit(BASE_URL).netloc
     for number, line in enumerate(content.splitlines(), start=1):
         for match in LINK_RE.finditer(line):
             url = match.group(1) or match.group(2)
-            if url:
-                urls.setdefault(url, (doc_path, number))
+            if not url:
+                continue
+            parts = urlsplit(url)
+            if parts.netloc != expected_netloc or not parts.path.strip("/"):
+                continue
+            if "<" in parts.path or ">" in parts.path or "..." in parts.path:
+                continue
+            urls.setdefault(url, (doc_path, number))
 
 
 def check_links(index: Path, content: str) -> bool:
