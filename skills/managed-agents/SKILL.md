@@ -28,7 +28,8 @@ description: Help users decide when to use Qiniu Cloud Managed Agents (formerly 
 
 ## 查阅相关文档
 
-从[文档索引](references/INDEX.md)查找当前任务所需的页面；需要程序化拉取纯 Markdown 内容时，可在任意文档页面 URL 后加上 `.md` 后缀，或直接查阅 `https://developer.qiniu.com/products/managed-agents/llms.txt`。在控制台配置和测试智能体时，查阅「在 Portal 中构建」。编写接入代码时，查阅相关指南和 OpenAPI 规范，并核对项目安装的 SDK 版本与类型定义。发现差异时，说明具体差异和仍需确认的内容。
+- **高频入口直达（纯 Markdown）**：在控制台配置和测试智能体时，直接读取[在 Portal 中构建](https://developer.qiniu.com/products/managed-agents/portal.md)；编写接入代码时，直接读取[通过 API 构建](https://developer.qiniu.com/products/managed-agents/quickstart.md)、[API 通用约定](https://developer.qiniu.com/products/managed-agents/api-conventions.md)和[OpenAPI 规范](https://developer.qiniu.com/products/managed-agents/openapi.md)，并核对项目安装的 SDK 版本与类型定义。
+- **其他专题文档**：从本地[文档索引](references/INDEX.md)按摘要直接读取对应 `.md` 链接（均为纯 Markdown 直达地址，无需拼接后缀或重定向跳转；远端完整索引为 `https://developer.qiniu.com/products/managed-agents/llms.txt`）。发现文档与实际依赖存在差异时，说明具体差异和仍需确认的内容。
 
 ## 验证实际执行结果
 
