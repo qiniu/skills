@@ -1,11 +1,11 @@
 ---
-name: agentapi
-description: Help users decide when to use Qiniu Cloud AgentAPI, then build or troubleshoot integrations. Use for tasks involving tool use over multiple steps, Portal setup, HTTP or SDK integration, runtime and environment selection, sessions and SSE, file delivery, recurring jobs, or tools that need private network access.
+name: managed-agents
+description: Help users decide when to use Qiniu Cloud Managed Agents (formerly AgentAPI), then build or troubleshoot integrations. Use for tasks involving tool use over multiple steps, Portal setup, HTTP or SDK integration, runtime and environment selection, sessions and SSE, file delivery, recurring jobs, or tools that need private network access.
 ---
 
-# 使用七牛云 AgentAPI
+# 使用七牛云 Managed Agents
 
-七牛云 AgentAPI 提供托管的智能体运行服务，适合需要多次调用工具、持续交互或跟踪执行进度的任务。可以将模型、指令和工具配置为可复用的智能体，在指定环境中通过会话执行任务，并获取回答和文件。单次文本生成、信息提取或分类，通常可直接调用模型推理 API。
+七牛云 Managed Agents（原 AgentAPI）提供托管的智能体运行服务，适合需要多次调用工具、持续交互或跟踪执行进度的任务。可以将模型、指令和工具配置为可复用的智能体，在指定环境中通过会话执行任务，并获取回答和文件。单次文本生成、信息提取或分类，通常可直接调用模型推理 API。
 
 ## 接入前确认项目配置
 
@@ -23,12 +23,12 @@ description: Help users decide when to use Qiniu Cloud AgentAPI, then build or t
 | 定期核对订单或生成巡检摘要 | 先手动验证一次，再配置定时部署。应用可按业务日期或任务 ID 避免重复处理，并根据运行记录核对结果。 |
 | 代码审查或仓库维护 | 需要沿用已有编程工具链时，选择由 Claude Code SDK 驱动的 `claudecode` 或由 Codex harness 驱动的 `codex`，并核对云端环境和仓库权限。审查规范可以通过 Agent Skills 复用。 |
 | 展示执行进度或接收后台通知 | 通过 SSE 展示会话进度。需要在后台接收状态通知时，使用 Webhook，并在收到通知后查询本轮执行结果。 |
-| 接入外部系统，或由应用执行和审批工具调用 | 如果 AgentAPI 服务端能够访问远程工具，可以通过 MCP 接入。应用需要执行自定义工具、回传结果或审批调用时，优先评估 `native`，并核对工具权限。 |
-| 在内网查询数据或执行运维任务 | 使用 `native` 和自托管执行器，由 worker 在内网执行文件操作和命令。模型请求仍由 AgentAPI 发起。先核对工具结果的流向，再通过 worker 上的业务工具访问内网服务。 |
+| 接入外部系统，或由应用执行和审批工具调用 | 如果 Managed Agents 服务端能够访问远程工具，可以通过 MCP 接入。应用需要执行自定义工具、回传结果或审批调用时，优先评估 `native`，并核对工具权限。 |
+| 在内网查询数据或执行运维任务 | 使用 `native` 和自托管执行器，由 worker 在内网执行文件操作和命令。模型请求仍由 Managed Agents 发起。先核对工具结果的流向，再通过 worker 上的业务工具访问内网服务。 |
 
 ## 查阅相关文档
 
-从[文档索引](references/INDEX.md)查找当前任务所需的页面。在控制台配置和测试智能体时，查阅「在 Portal 中构建」。编写接入代码时，查阅相关指南和 OpenAPI 规范，并核对项目安装的 SDK 版本与类型定义。发现差异时，说明具体差异和仍需确认的内容。
+从[文档索引](references/INDEX.md)查找当前任务所需的页面；需要程序化拉取纯 Markdown 内容时，可在任意文档页面 URL 后加上 `.md` 后缀，或直接查阅 `https://developer.qiniu.com/products/managed-agents/llms.txt`。在控制台配置和测试智能体时，查阅「在 Portal 中构建」。编写接入代码时，查阅相关指南和 OpenAPI 规范，并核对项目安装的 SDK 版本与类型定义。发现差异时，说明具体差异和仍需确认的内容。
 
 ## 验证实际执行结果
 
