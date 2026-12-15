@@ -15,4 +15,4 @@ npx skills update managed-agents
 
 使用微信扫描下方二维码，加入七牛云 Managed Agents 交流群，讨论接入问题或反馈建议。
 
-![七牛云 Managed Agents 交流群入群二维码](assets/developer-community.jpg)
+<img src="assets/developer-community.jpg" alt="七牛云 Managed Agents 交流群入群二维码" width="200" />
