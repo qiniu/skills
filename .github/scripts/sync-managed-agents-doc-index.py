@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
 import time
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.parse import quote, urljoin, urlsplit
 from urllib.request import Request, urlopen
 
@@ -21,7 +21,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 INDEX = REPO_ROOT / "skills/managed-agents/references/INDEX.md"
 
 HEADING_RE = re.compile(r"^##\s+(.+?)\s*$")
-ITEM_RE = re.compile(r"^-\s+\[((?:\\.|[^\]])+)\]\(((?:\\.|[^)\s])+)\)(?:\s*:\s*(.*))?$")
+ITEM_RE = re.compile(r"^-\s+\[((?:\\[^\]]|[^\]\\])+)\]\(((?:\\[^)\s]|[^)\s\\])+)\)(?:\s*:\s*(.*))?$")
+NON_MD_EXT_RE = re.compile(r"\.[A-Za-z][A-Za-z0-9]{0,9}$")
 LINK_RE = re.compile(r"\]\((https?://[^)\s]+)\)|`(https?://[^`\s]+)`")
 UPDATED_AT_SUFFIX_RE = re.compile(r"\s*·\s*更新于\s*\d{4}-\d{2}-\d{2}\s*$")
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
@@ -44,7 +45,7 @@ def check_url(url: str) -> str | None:
             error.close()
             if error.code not in RETRYABLE_STATUS:
                 return message
-        except (URLError, TimeoutError) as error:
+        except OSError as error:
             message = str(error)
         if attempt < 3:
             time.sleep(attempt)
@@ -75,6 +76,9 @@ def normalize_doc_url(href: str) -> str:
         path = f"{PRODUCT_PREFIX}.md"
     elif path.startswith(f"{PRODUCT_PREFIX}/"):
         if not path.endswith(".md"):
+            leaf = path.rsplit("/", 1)[-1]
+            if NON_MD_EXT_RE.search(leaf):
+                raise ValueError(f"unexpected non-Markdown documentation link: {url}")
             path = f"{path}.md"
     else:
         raise ValueError(f"documentation link outside {PRODUCT_PREFIX}/: {url}")
@@ -82,6 +86,8 @@ def normalize_doc_url(href: str) -> str:
     normalized = f"{parts.scheme}://{parts.netloc}{path}"
     if parts.query:
         normalized = f"{normalized}?{parts.query}"
+    if parts.fragment:
+        normalized = f"{normalized}#{parts.fragment}"
     return quote(normalized, safe=":/?&=#%+@!$,;~")
 
 
@@ -111,7 +117,7 @@ def render_index(llms_text: str) -> str:
         current_heading = None
         current_items = []
 
-    for raw_line in llms_text.splitlines():
+    for line_no, raw_line in enumerate(llms_text.splitlines(), start=1):
         line = raw_line.strip()
         if not line:
             continue
@@ -133,12 +139,12 @@ def render_index(llms_text: str) -> str:
         item_match = ITEM_RE.match(cleaned_line)
         if not item_match:
             if cleaned_line.startswith("- ["):
-                raise ValueError(f"malformed documentation item in llms.txt: {line}")
+                raise ValueError(f"malformed documentation item at llms.txt line {line_no}: {line}")
             continue
 
         title = " ".join(unescape_markdown_link_text(item_match.group(1)).split())
         if not title:
-            raise ValueError("documentation llms.txt item has an empty title")
+            raise ValueError(f"documentation llms.txt item at line {line_no} has an empty title")
         url = normalize_doc_url(item_match.group(2))
         if is_billing_entry(title, url):
             continue
@@ -217,7 +223,7 @@ def fetch_source(source_file: Path | None = None) -> str:
             if error.code not in RETRYABLE_STATUS:
                 raise ValueError(f"HTTP {error.code} for {SOURCE}") from error
             last_error = error
-        except (URLError, TimeoutError) as error:
+        except OSError as error:
             last_error = error
         if attempt < 3:
             time.sleep(attempt)
@@ -231,6 +237,8 @@ def main(
     source_file: Path | None = None,
     skip_link_check: bool = False,
 ) -> int:
+    if check and skip_link_check:
+        raise ValueError("--check cannot be combined with --skip-link-check")
     llms_text = fetch_source(source_file)
     updated = render_index(llms_text)
     if not skip_link_check and not check_links(index, updated):

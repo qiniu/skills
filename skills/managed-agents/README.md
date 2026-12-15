@@ -2,12 +2,12 @@
 
 在项目目录执行以下命令，即可安装或更新七牛云 Managed Agents（原 AgentAPI）技能。
 
+> 若本地曾安装过旧版 `agentapi` 技能，请先执行 `npx skills remove agentapi`（全局安装则加 `-g`）移除旧技能，再安装 `managed-agents`，避免新旧两个技能同时生效。
+
 ```sh
 npx skills add qiniu/skills --skill managed-agents
 npx skills update managed-agents
 ```
-
-> 若本地曾安装过旧版 `agentapi` 技能，建议先移除旧的 `agentapi` 技能目录后再安装 `managed-agents`，避免新旧两个技能同时生效。
 
 编码助手可根据任务选择 Portal 或 API 接入方式，并确定运行时和执行环境。具体接口、示例和术语说明见七牛开发者中心。[使用指南](SKILL.md) · [文档索引](references/INDEX.md)
 
