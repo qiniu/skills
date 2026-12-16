@@ -15,8 +15,8 @@ npx skills add qiniu/skills
 # Install to a specific agent
 npx skills add qiniu/skills -a claude-code
 
-# Install only the AgentAPI skill
-npx skills add qiniu/skills --skill agentapi
+# Install only the Managed Agents skill
+npx skills add qiniu/skills --skill managed-agents
 
 # Install only the Sandbox skill
 npx skills add qiniu/skills --skill qiniu-sandbox
@@ -37,9 +37,9 @@ npx skills add qiniu/skills --list
 | [maas](skills/maas/SKILL.md) | Qiniu MaaS platform management: request log query, usage statistics, API Key lifecycle | REST API |
 | [miku-live](skills/miku-live/SKILL.md) | Intent resolution, parameter validation, and signed execution for Qiniu Miku Live management APIs | 40+ action keys across buckets, streams, domains, certificates, recording, relay, statistics, and API keys |
 | [xfetch-web](skills/xfetch-web/SKILL.md) | 通过七牛 xfetch 抓取并抽取网页内容 | markdown/json/html |
-| [agentapi](skills/agentapi/SKILL.md) | Choose and build with Qiniu AgentAPI in Portal or through the API | Runtimes, sessions, SSE events, and task results |
+| [managed-agents](skills/managed-agents/SKILL.md) | Choose and build with Qiniu Managed Agents (formerly AgentAPI) in Portal or through the API | Runtimes, sessions, SSE events, and task results |
 
-For AgentAPI Skill help and feedback, see the [AgentAPI community](skills/agentapi/README.md#交流与反馈).
+For Managed Agents Skill help and feedback, see the [Managed Agents community](skills/managed-agents/README.md#交流与反馈).
 
 ## What Can You Do
 
@@ -61,9 +61,9 @@ Talk to your AI agent in natural language:
 - "禁播 bucket-a 里的 stream-1" → `stream-management/ban_stream`
 - "给 bucket-a 绑定播放域名 live.example.com" → `domain-management/bind_downstream_domain`
 - "读取 https://example.com/page 的页面内容" → xfetch-web skill 调用 Qiniu xfetch 
-- "把本地 Agent 项目迁移到七牛 AgentAPI" → agentapi skill 查看项目配置，选择 HTTP 接口或 Anthropic SDK 接入
-- "用 AgentAPI 做一个代码审查助手" → agentapi skill 根据工具链和仓库权限选择运行时，并给出接入方案
-- "这个需求该用 AgentAPI 还是直接调用模型 API？" → agentapi skill 根据工具调用、交互轮次和交付方式判断是否适合 AgentAPI
+- "把本地 Agent 项目迁移到七牛 Managed Agents" → managed-agents skill 查看项目配置，选择 HTTP 接口或 Anthropic SDK 接入
+- "用 Managed Agents 做一个代码审查助手" → managed-agents skill 根据工具链和仓库权限选择运行时，并给出接入方案
+- "这个需求该用 Managed Agents 还是直接调用模型 API？" → managed-agents skill 根据工具调用、交互轮次和交付方式判断是否适合 Managed Agents
 
 ## Repository Structure
 
@@ -104,7 +104,7 @@ skills/
     ├── SKILL.md                  # Skill 定义
     └── scripts/
         └── xfetch.py             # 路径式 xfetch API 辅助脚本
-└── agentapi/                     # Qiniu AgentAPI integration and troubleshooting guidance
+└── managed-agents/               # Qiniu Managed Agents integration and troubleshooting guidance
     ├── SKILL.md                  # Skill definition (runtime/env selection, session/SSE, validation)
     ├── README.md                 # Install guide and community QR code
     ├── assets/
