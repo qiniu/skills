@@ -4,6 +4,7 @@
 
 ## 产品动态
 
+- [云端环境提供标准型、专业型、卓越型规格](https://developer.qiniu.com/products/managed-agents/cloud-environment-specs.md): Managed Agents 云端环境提供标准型、专业型、卓越型三种规格，默认使用标准型，按规格和运行时长计费。
 - [Managed Agents 正式发布](https://developer.qiniu.com/products/managed-agents/managed-agents-officially-released.md): 七牛云 Managed Agents 正式发布，为企业 Agent 应用提供托管执行与管理能力。
 
 ## 产品简介
